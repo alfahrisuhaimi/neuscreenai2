@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>NeuroScreen-AI — Cek Risiko Kognitif</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-bubble">🧠</div>
+        <div>
+          <div class="app-name">NeuroScreen-AI</div>
+          <div class="app-tagline">Asisten Skrining Kognitif</div>
+        </div>
+      </div>
+      <span class="pill-live">K-NN &amp; GNB Aktif</span>
+    </header>
+
+    <!-- Main Scrollable Body -->
+    <main class="app-main">
+      <!-- ==================== VIEW 1: BERANDA (HOME HUB) ==================== -->
+      <section id="view-home" class="view active">
+        <div class="welcome-banner">
+          <div class="welcome-greet">Halo, Selamat Datang 👋</div>
+          <h1>Bagaimana kondisi ingatan hari ini?</h1>
+          <p>Jawab 5 langkah singkat dengan memilih ikon yang paling sesuai—tanpa perlu hafal istilah medis yang rumit.</p>
+          <button type="button" id="btn-start-screening" class="cta-main">
+            <span>+ Mulai Skrining Sekarang</span>
+            <span class="cta-arrow">→</span>
+          </button>
+        </div>
+
+        <div class="section-block">
+          <div class="section-title">Demo Cepat (Untuk Simulasi)</div>
+          <div class="quick-cards">
+            <button type="button" class="quick-card qc-high" data-preset="high">
+              <span class="qc-emoji">🔴</span>
+              <div>
+                <strong>Profil Risiko Tinggi</strong>
+                <small>Ingatan menurun + keluhan memori &amp; perilaku</small>
+              </div>
+            </button>
+            <button type="button" class="quick-card qc-med" data-preset="borderline">
+              <span class="qc-emoji">🟠</span>
+              <div>
+                <strong>Profil Perbatasan</strong>
+                <small>Cukup sering lupa, aktivitas sedang</small>
+              </div>
+            </button>
+            <button type="button" class="quick-card qc-low" data-preset="low">
+              <span class="qc-emoji">🟢</span>
+              <div>
+                <strong>Profil Risiko Rendah</strong>
+                <small>Ingatan tajam, mandiri, gaya hidup sehat</small>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-block" id="home-recent-block">
+          <div class="section-head">
+            <span class="section-title">Catatan Terakhir</span>
+            <button type="button" class="link-btn" data-goto="history">Lihat Semua</button>
+          </div>
+          <div id="home-recent-list" class="recent-empty">
+            Belum ada riwayat skrining. Tekan <strong>Mulai Skrining Sekarang</strong> untuk memulai.
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: WIZARD SKRINING (MIGRAINE BUDDY STYLE) ==================== -->
+      <section id="view-wizard" class="view">
+        <!-- Sticky Progress Header -->
+        <div class="wizard-top">
+          <div class="wizard-meta">
+            <span id="step-counter" class="step-badge">Langkah 1 dari 5</span>
+            <button type="button" id="btn-exit-wizard" class="btn-close-wiz">Batal</button>
+          </div>
+          <div class="progress-rail">
+            <div id="wizard-progress" class="progress-bar" style="width: 20%"></div>
+          </div>
+          <div class="step-dots" id="step-dots">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+
+        <!-- STEP 1: KONDISI INGATAN & FOKUS (MMSE) -->
+        <div class="wizard-step active" data-step="1">
+          <div class="step-header">
+            <h2>Seberapa baik kondisi ingatan &amp; fokus?</h2>
+            <p>Pilih kartu yang paling menggambarkan kondisi saat ini (seperti skala intensitas).</p>
+          </div>
+
+          <div class="intensity-list" id="mmse-picker">
+            <button type="button" class="intensity-card level-1" data-mmse="27.5">
+              <span class="int-face">😊</span>
+              <div class="int-body">
+                <strong>Sangat Tajam &amp; Jernih</strong>
+                <small>Mengingat nama, waktu, dan percakapan dengan mudah</small>
+              </div>
+              <span class="int-score">~28</span>
+            </button>
+            <button type="button" class="intensity-card level-2" data-mmse="22.5">
+              <span class="int-face">🙂</span>
+              <div class="int-body">
+                <strong>Baik, Sesekali Lupa Ringan</strong>
+                <small>Kadang lupa detail kecil tapi cepat ingat kembali</small>
+              </div>
+              <span class="int-score">~23</span>
+            </button>
+            <button type="button" class="intensity-card level-3 selected" data-mmse="16.5">
+              <span class="int-face">😐</span>
+              <div class="int-body">
+                <strong>Cukup Sering Lupa / Kurang Fokus</strong>
+                <small>Sering mengulang pertanyaan atau sulit berkonsentrasi</small>
+              </div>
+              <span class="int-score">~17</span>
+            </button>
+            <button type="button" class="intensity-card level-4" data-mmse="11.0">
+              <span class="int-face">😟</span>
+              <div class="int-body">
+                <strong>Kesulitan Mengingat Hal Baru</strong>
+                <small>Bingung hari/tempat dan lupa kejadian baru saja terjadi</small>
+              </div>
+              <span class="int-score">~11</span>
+            </button>
+            <button type="button" class="intensity-card level-5" data-mmse="6.0">
+              <span class="int-face">😣</span>
+              <div class="int-body">
+                <strong>Gangguan Ingatan Berat</strong>
+                <small>Sangat sulit mengenali waktu, lokasi, atau rutinitas</small>
+              </div>
+              <span class="int-score">~6</span>
+            </button>
+          </div>
+
+          <div class="fine-tune-box">
+            <div class="ft-top">
+              <span>Sesuaikan Skor MMSE Eksak (Opsional)</span>
+              <strong id="mmse-live-val">16.5 / 30</strong>
+            </div>
+            <input type="range" id="input-MMSE" min="0" max="30" step="0.1" value="16.5" />
+          </div>
+        </div>
+
+        <!-- STEP 2: GEJALA YANG DIRASAKAN (SYMPTOM BUBBLES - MIGRAINE BUDDY SIGNATURE) -->
+        <div class="wizard-step" data-step="2">
+          <div class="step-header">
+            <h2>Gejala apa saja yang dirasakan?</h2>
+            <p>Ketuk semua ikon yang sesuai (boleh pilih lebih dari satu).</p>
+          </div>
+
+          <div class="bubble-grid" id="symptom-grid">
+            <button type="button" class="symptom-bubble selected" data-symptom="mem_janji" data-maps="MemoryComplaints">
+              <div class="bubble-circle">🗓️</div>
+              <span>Sering Lupa Janji</span>
+            </button>
+            <button type="button" class="symptom-bubble" data-symptom="mem_barang" data-maps="MemoryComplaints">
+              <div class="bubble-circle">🔑</div>
+              <span>Lupa Taruh Barang</span>
+            </button>
+            <button type="button" class="symptom-bubble" data-symptom="mem_nama" data-maps="MemoryComplaints">
+              <div class="bubble-circle">💬</div>
+              <span>Lupa Nama / Kata</span>
+            </button>
+            <button type="button" class="symptom-bubble" data-symptom="beh_emosi" data-maps="BehavioralProblems">
+              <div class="bubble-circle">😤</div>
+              <span>Mudah Marah / Gelisah</span>
+            </button>
+            <button type="button" class="symptom-bubble" data-symptom="beh_mood" data-maps="BehavioralProblems">
+              <div class="bubble-circle">🎭</div>
+              <span>Perubahan Perilaku</span>
+            </button>
+            <button type="button" class="symptom-bubble" data-symptom="beh_tarik" data-maps="BehavioralProblems">
+              <div class="bubble-circle">🫥</div>
+              <span>Menarik Diri / Cemas</span>
+            </button>
+            <button type="button" class="symptom-bubble" data-symptom="extra_bingung" data-maps="none">
+              <div class="bubble-circle">🧭</div>
+              <span>Bingung Arah / Waktu</span>
+            </button>
+            <button type="button" class="symptom-bubble" data-symptom="extra_tugas" data-maps="none">
+              <div class="bubble-circle">📋</div>
+              <span>Sulit Selesaikan Tugas</span>
+            </button>
+            <button type="button" class="symptom-bubble bubble-none" data-symptom="none" data-maps="clear">
+              <div class="bubble-circle">✨</div>
+              <span>Tidak Ada Gejala</span>
+            </button>
+          </div>
+
+          <div class="mapping-pill" id="symptom-summary">
+            Terdeteksi: <strong>Keluhan Memori (Ya)</strong> • <strong>Masalah Perilaku (Tidak)</strong>
+          </div>
+        </div>
+
+        <!-- STEP 3: AKTIVITAS & KEMANDIRIAN HARIAN (ADL & FUNCTIONAL ASSESSMENT) -->
+        <div class="wizard-step" data-step="3">
+          <div class="step-header">
+            <h2>Bagaimana aktivitas &amp; kemandirian harian?</h2>
+            <p>Ketuk tingkat kemudahan menjalankan kegiatan sehari-hari.</p>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-card-head">
+              <strong>1. Kemandirian Dasar (ADL)</strong>
+              <span class="mini-val" id="adl-live-val">4.2 / 10</span>
+            </div>
+            <p class="sub-hint">Berpakaian, mandi, makan, dan bergerak di rumah.</p>
+            <div class="tile-row-4" id="adl-picker">
+              <button type="button" class="choice-tile" data-val="8.8">
+                <span class="ct-icon">🏃</span>
+                <span>Mandiri Penuh</span>
+              </button>
+              <button type="button" class="choice-tile" data-val="6.5">
+                <span class="ct-icon">🚶</span>
+                <span>Cukup Mandiri</span>
+              </button>
+              <button type="button" class="choice-tile selected" data-val="4.2">
+                <span class="ct-icon">🤝</span>
+                <span>Perlu Bantuan</span>
+              </button>
+              <button type="button" class="choice-tile" data-val="1.8">
+                <span class="ct-icon">🛋️</span>
+                <span>Sangat Bergantung</span>
+              </button>
+            </div>
+            <input type="range" id="input-ADL" min="0" max="10" step="0.1" value="4.2" class="slim-range" />
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-card-head">
+              <strong>2. Kemampuan Fungsi Harian (Functional Assessment)</strong>
+              <span class="mini-val" id="fa-live-val">5.1 / 10</span>
+            </div>
+            <p class="sub-hint">Mengatur jadwal, keuangan, berbelanja, atau komunikasi.</p>
+            <div class="tile-row-4" id="fa-picker">
+              <button type="button" class="choice-tile" data-val="8.5">
+                <span class="ct-icon">🌟</span>
+                <span>Optimal</span>
+              </button>
+              <button type="button" class="choice-tile" data-val="6.5">
+                <span class="ct-icon">👍</span>
+                <span>Cukup Baik</span>
+              </button>
+              <button type="button" class="choice-tile selected" data-val="5.1">
+                <span class="ct-icon">🧩</span>
+                <span>Mulai Sulit</span>
+              </button>
+              <button type="button" class="choice-tile" data-val="2.0">
+                <span class="ct-icon">⚠️</span>
+                <span>Sangat Terbatas</span>
+              </button>
+            </div>
+            <input type="range" id="input-FunctionalAssessment" min="0" max="10" step="0.1" value="5.1" class="slim-range" />
+          </div>
+        </div>
+
+        <!-- STEP 4: GAYA HIDUP & KEBIASAAN (LIFESTYLE TILES) -->
+        <div class="wizard-step" data-step="4">
+          <div class="step-header">
+            <h2>Pola gaya hidup &amp; kebiasaan sehari-hari</h2>
+            <p>Pilih ikon yang paling mendekati rutinitas mingguan.</p>
+          </div>
+
+          <div class="lifestyle-group">
+            <label>Kualitas Tidur</label>
+            <div class="chip-picker" data-target="SleepQuality">
+              <button type="button" class="l-chip" data-val="8.6">😴 Nyenyak</button>
+              <button type="button" class="l-chip selected" data-val="6.4">🌙 Cukup</button>
+              <button type="button" class="l-chip" data-val="4.8">😵 Kurang Tidur</button>
+            </div>
+          </div>
+
+          <div class="lifestyle-group">
+            <label>Pola Makan / Diet</label>
+            <div class="chip-picker" data-target="DietQuality">
+              <button type="button" class="l-chip" data-val="8.2">🥗 Sangat Sehat</button>
+              <button type="button" class="l-chip selected" data-val="4.8">🍱 Biasa Saja</button>
+              <button type="button" class="l-chip" data-val="2.4">🍔 Kurang Teratur</button>
+            </div>
+          </div>
+
+          <div class="lifestyle-group">
+            <label>Aktivitas Fisik / Olahraga</label>
+            <div class="chip-picker" data-target="PhysicalActivity">
+              <button type="button" class="l-chip" data-val="7.8">🚴 Rutin Aktif</button>
+              <button type="button" class="l-chip selected" data-val="4.2">🚶 Sedang</button>
+              <button type="button" class="l-chip" data-val="1.8">🪑 Jarang Gerak</button>
+            </div>
+          </div>
+
+          <div class="lifestyle-group">
+            <label>Konsumsi Alkohol</label>
+            <div class="chip-picker" data-target="AlcoholConsumption">
+              <button type="button" class="l-chip" data-val="1.0">💧 Tidak / Jarang</button>
+              <button type="button" class="l-chip selected" data-val="8.5">🍷 Sesekali</button>
+              <button type="button" class="l-chip" data-val="15.0">🍺 Sering</button>
+            </div>
+          </div>
+
+          <div class="lifestyle-group">
+            <label>Kondisi Berat Badan (BMI)</label>
+            <div class="chip-picker" data-target="BMI">
+              <button type="button" class="l-chip" data-val="19.5">🍃 Kurus (~19)</button>
+              <button type="button" class="l-chip" data-val="23.0">⚖️ Ideal (~23)</button>
+              <button type="button" class="l-chip selected" data-val="27.5">🟠 Gemuk (~27)</button>
+              <button type="button" class="l-chip" data-val="33.0">🔴 Obesitas (~33)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5: PROFIL KESEHATAN / DATA LAB -->
+        <div class="wizard-step" data-step="5">
+          <div class="step-header">
+            <h2>Bagaimana hasil cek tensi &amp; kolesterol?</h2>
+            <p>Pilih ringkasan cepat jika tidak hafal angkanya, atau buka input eksak di bawah.</p>
+          </div>
+
+          <div class="lab-preset-grid" id="lab-preset-picker">
+            <button type="button" class="lab-card" data-lab="normal">
+              <span class="lab-icon">💚</span>
+              <strong>Normal / Sehat</strong>
+              <small>Tensi diastolik ~76, Kolesterol ~188, TG/HDL ~2.1</small>
+            </button>
+            <button type="button" class="lab-card selected" data-lab="borderline">
+              <span class="lab-icon">💛</span>
+              <strong>Agak Tinggi / Perbatasan</strong>
+              <small>Tensi diastolik ~85, Kolesterol ~225, TG/HDL ~4.1</small>
+            </button>
+            <button type="button" class="lab-card" data-lab="high">
+              <span class="lab-icon">❤️‍🩹</span>
+              <strong>Tinggi (Hipertensi / Kolesterol)</strong>
+              <small>Tensi diastolik ~94, Kolesterol ~248, TG/HDL ~6.2</small>
+            </button>
+          </div>
+
+          <button type="button" id="btn-toggle-lab" class="expand-toggle">
+            <span>⚙️ Ubah Angka Lab Secara Eksak (Opsional)</span>
+            <span id="lab-chevron">▾</span>
+          </button>
+
+          <div id="exact-lab-panel" class="exact-lab hidden">
+            <div class="lab-inputs">
+              <label>Tekanan Diastolik (mmHg)
+                <input type="number" id="input-DiastolicBP" value="85" step="1" />
+              </label>
+              <label>Kolesterol Total (mg/dL)
+                <input type="number" id="input-CholesterolTotal" value="225" step="0.5" />
+              </label>
+              <label>Kolesterol LDL (mg/dL)
+                <input type="number" id="input-CholesterolLDL" value="130" step="0.5" />
+              </label>
+              <label>Trigliserida (mg/dL)
+                <input type="number" id="input-CholesterolTriglycerides" value="215" step="0.5" />
+              </label>
+              <label>Kolesterol HDL (mg/dL)
+                <input type="number" id="input-CholesterolHDL" value="52.4" step="0.5" />
+              </label>
+              <label>Indeks TG/HDL (Otomatis)
+                <input type="number" id="input-TG_HDL_Index" value="4.10" step="0.01" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Wizard Footer Buttons -->
+        <div class="wizard-footer">
+          <button type="button" id="btn-prev" class="btn-wiz-back hidden">← Kembali</button>
+          <button type="button" id="btn-next" class="btn-wiz-next">Lanjut →</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: HASIL ANALISIS (SUMMARY REPORT) ==================== -->
+      <section id="view-result" class="view">
+        <div class="result-hero" id="res-hero">
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 120 120">
+              <circle class="gauge-bg" cx="60" cy="60" r="50" />
+              <circle class="gauge-arc" id="gauge-arc" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+            </svg>
+            <div class="gauge-center">
+              <strong id="res-avg">0%</strong>
+              <span>Skor Risiko</span>
+            </div>
+          </div>
+          <h2 id="res-title">—</h2>
+          <p id="res-subtitle">—</p>
+        </div>
+
+        <!-- 2 Model Comparison -->
+        <div class="model-compare-card">
+          <div class="mc-title">Perbandingan 2 Model AI</div>
+          <div class="mc-row">
+            <div class="mc-head">
+              <span><strong>K-Nearest Neighbors</strong> (k=5)</span>
+              <span class="mc-badge" id="res-knn-label">—</span>
+            </div>
+            <div class="mc-bar-row">
+              <div class="mc-track"><div class="mc-fill fill-knn" id="res-knn-bar"></div></div>
+              <strong id="res-knn-prob">0%</strong>
+            </div>
+          </div>
+
+          <div class="mc-row">
+            <div class="mc-head">
+              <span><strong>Gaussian Naïve Bayes</strong></span>
+              <span class="mc-badge" id="res-gnb-label">—</span>
+            </div>
+            <div class="mc-bar-row">
+              <div class="mc-track"><div class="mc-fill fill-gnb" id="res-gnb-bar"></div></div>
+              <strong id="res-gnb-prob">0%</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Factors (Migraine Buddy Attack Summary Chips) -->
+        <div class="summary-card">
+          <h3>Ringkasan Faktor Terdeteksi</h3>
+          <div class="factor-chips" id="res-factors"></div>
+        </div>
+
+        <!-- Friendly Recommendations -->
+        <div class="summary-card">
+          <h3>Saran Langkah Selanjutnya</h3>
+          <ul class="advice-list" id="res-steps"></ul>
+          <div class="med-note">
+            <strong>Disclaimer:</strong> Hasil ini merupakan skrining awal berbasis machine learning untuk tugas besar &amp; edukasi, bukan diagnosis medis resmi.
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" id="btn-new-check" class="cta-main">Skrining Pasien Baru</button>
+          <button type="button" id="btn-back-home" class="btn-secondary-full">Kembali ke Beranda</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: RIWAYAT (DIARY LOG) ==================== -->
+      <section id="view-history" class="view">
+        <div class="page-head">
+          <h2>Riwayat Skrining</h2>
+          <button type="button" id="btn-clear-all-history" class="link-btn danger">Hapus Semua</button>
+        </div>
+        <div id="full-history-list" class="history-stack"></div>
+      </section>
+
+      <!-- ==================== VIEW 5: INFO MODEL ==================== -->
+      <section id="view-info" class="view">
+        <div class="page-head">
+          <h2>Evaluasi &amp; Info Model</h2>
+        </div>
+
+        <div class="summary-card">
+          <h3>NeuroScreen-AI</h3>
+          <p class="small-desc">Sistem Klasifikasi Risiko Dini Penyakit Alzheimer Berbasis Pola Klinis dan Kognitif Menggunakan <strong>K-Nearest Neighbors (K-NN)</strong> dan <strong>Gaussian Naïve Bayes</strong>.</p>
+          <div class="mini-kpi-row">
+            <div class="mini-kpi"><strong>82,17%</strong><span>Akurasi K-NN</span></div>
+            <div class="mini-kpi"><strong>0,8872</strong><span>ROC-AUC GNB</span></div>
+            <div class="mini-kpi"><strong>2.149</strong><span>Data Pasien</span></div>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <h3>Grafik Evaluasi Eksperimen</h3>
+          <div class="info-figs">
+            <img src="/figures/fig3_confusion_matrix.png" alt="Confusion Matrix" />
+            <img src="/figures/fig4_roc_dan_metrik.png" alt="Kurva ROC" />
+            <img src="/figures/fig5_sensitivitas_k_dan_seleksi_fitur.png" alt="Sensitivitas k" />
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <h3>Tim Pengembang</h3>
+          <p class="small-desc">Alfahri Suhaimi (101032580002) • Adib (101032580004) • Yahya (101032580005)<br/>Teknik Komputer, Fakultas Teknik Elektro, Universitas Telkom.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom App Navigation Bar (Migraine Buddy Mobile Tab Bar) -->
+    <nav class="bottom-nav">
+      <button type="button" class="bnav-item active" data-goto="home">
+        <span class="bnav-icon">🏠</span>
+        <span>Beranda</span>
+      </button>
+      <button type="button" class="bnav-item" data-goto="wizard">
+        <span class="bnav-icon">➕</span>
+        <span>Skrining</span>
+      </button>
+      <button type="button" class="bnav-item" data-goto="history">
+        <span class="bnav-icon">🗓️</span>
+        <span>Riwayat</span>
+      </button>
+      <button type="button" class="bnav-item" data-goto="info">
+        <span class="bnav-icon">📊</span>
+        <span>Model AI</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
