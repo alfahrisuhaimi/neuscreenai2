@@ -158,8 +158,8 @@ curl -X POST https://neuroscreen-ai-v2.onrender.com/api/predict \
 | Nama Mahasiswa | NIM |
 | :--- | :--- |
 | **Alfahri Suhaimi** | `101032580002` |
-| **Adib** | `101032580004` |
-| **Yahya** | `101032580005` |
+| **Adib** | `101032580017` |
+| **Yahya** | `101032580021` |
 
 ---
 
